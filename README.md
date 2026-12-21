@@ -17,6 +17,12 @@ flutter pub get
 flutter run -d chrome
 ```
 
+## GitHub Pages
+
+The app is deployed automatically from `main` with GitHub Actions:
+
+https://eesh14.github.io/OctoMind/
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
