@@ -23,6 +23,9 @@ The app is deployed automatically from `main` with GitHub Actions:
 
 https://eesh14.github.io/OctoMind/
 
+On mobile, the app fills the device viewport; the phone frame is used only for
+large-screen previews.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.

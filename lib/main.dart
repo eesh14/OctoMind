@@ -131,33 +131,48 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _navy,
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [_navy, Color(0xFF171D2C), Color(0xFF10192C)],
-          ),
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              const _StatusBar(),
-              const SizedBox(height: 116),
-              const _BrandHeader(),
-              const SizedBox(height: 40),
-              _buildLoginCard(),
-            ],
-          ),
+      body: SafeArea(
+        top: !PhoneFrame.isDesktopPreview(context),
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final compact =
+                constraints.maxHeight < 850 || constraints.maxWidth < 390;
+            return DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [_navy, Color(0xFF171D2C), Color(0xFF10192C)],
+                ),
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    const _StatusBar(),
+                    SizedBox(height: compact ? 24 : 116),
+                    _BrandHeader(compact: compact),
+                    SizedBox(height: compact ? 24 : 40),
+                    _buildLoginCard(compact: compact),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildLoginCard() {
+  Widget _buildLoginCard({required bool compact}) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(28, 36, 28, 28),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 24 : 28,
+        compact ? 28 : 36,
+        compact ? 24 : 28,
+        compact ? 24 : 28,
+      ),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
@@ -478,20 +493,23 @@ class _GraduationLogoPainter extends CustomPainter {
 }
 
 class _BrandHeader extends StatelessWidget {
-  const _BrandHeader();
+  const _BrandHeader({this.compact = false});
+
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
+    final logoSize = compact ? 112.0 : 156.0;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Column(
         children: [
           SizedBox(
-            width: 156,
-            height: 156,
+            width: logoSize,
+            height: logoSize,
             child: CustomPaint(painter: _GraduationLogoPainter()),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: compact ? 12 : 18),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             decoration: BoxDecoration(
@@ -519,16 +537,20 @@ class _BrandHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          const Text.rich(
+          Text.rich(
             TextSpan(
               style: TextStyle(
                 color: _muted,
                 height: 1.55,
-                fontSize: 15,
+                fontSize: compact ? 13 : 15,
                 fontWeight: FontWeight.w500,
               ),
               children: [
-                TextSpan(text: 'Ойлгоогүй болон үзэж чадаагүй хичээлээ\n'),
+                TextSpan(
+                  text: compact
+                      ? 'Ойлгоогүй болон үзэж чадаагүй хичээлээ '
+                      : 'Ойлгоогүй болон үзэж чадаагүй хичээлээ\n',
+                ),
                 TextSpan(
                   text: 'сонирхолтой анимейшнаар',
                   style: TextStyle(
@@ -536,7 +558,11 @@ class _BrandHeader extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                TextSpan(text: ' хурдан нөхөж\nойлгоорой!'),
+                TextSpan(
+                  text: compact
+                      ? ' хурдан нөхөж ойлгоорой!'
+                      : ' хурдан нөхөж\nойлгоорой!',
+                ),
               ],
             ),
             textAlign: TextAlign.center,
@@ -594,9 +620,13 @@ class _DemoHomePageState extends State<DemoHomePage> {
       child: Scaffold(
         backgroundColor: _darkMode ? _darkBackground : _lightBackground,
         body: IndexedStack(index: _selectedIndex, children: pages),
-        bottomNavigationBar: _BottomNav(
-          selectedIndex: _selectedIndex,
-          onTap: (index) => setState(() => _selectedIndex = index),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          bottom: !PhoneFrame.isDesktopPreview(context),
+          child: _BottomNav(
+            selectedIndex: _selectedIndex,
+            onTap: (index) => setState(() => _selectedIndex = index),
+          ),
         ),
       ),
     );
@@ -649,7 +679,7 @@ class _HomeScreen extends StatelessWidget {
     return ColoredBox(
       color: context.appBackground,
       child: SafeArea(
-        top: false,
+        top: !PhoneFrame.isDesktopPreview(context),
         bottom: false,
         child: Column(
           children: [
@@ -695,27 +725,41 @@ class _HomeScreen extends StatelessWidget {
                   children: [
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 24),
-                      child: Row(
-                        children: [
-                          Icon(Icons.circle, color: _orange, size: 14),
-                          SizedBox(width: 8),
-                          Text(
-                            'Нөхөж ойлгох хичээлүүд',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                              color: context.appText,
-                            ),
-                          ),
-                          Spacer(),
-                          Text(
-                            '3 хичээл',
-                            style: TextStyle(
-                              color: _orange,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final compact = constraints.maxWidth < 300;
+                          return Row(
+                            children: [
+                              const Icon(
+                                Icons.circle,
+                                color: _orange,
+                                size: 14,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Нөхөж ойлгох хичээлүүд',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: compact ? 16 : 20,
+                                    fontWeight: FontWeight.w900,
+                                    color: context.appText,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: compact ? 4 : 8),
+                              Text(
+                                '3 хичээл',
+                                style: TextStyle(
+                                  color: _orange,
+                                  fontSize: compact ? 12 : 14,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -738,30 +782,47 @@ class _HomeScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.local_fire_department,
-                                  color: _orange,
-                                ),
-                                SizedBox(width: 8),
-                                Text(
-                                  'Өчигдрөөс тасалсан • Физик',
-                                  style: TextStyle(
-                                    color: _orange,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                Spacer(),
-                                Icon(Icons.schedule, color: _orange, size: 17),
-                                SizedBox(width: 4),
-                                Text(
-                                  '4 мин',
-                                  style: TextStyle(color: context.appSubtext),
-                                ),
-                              ],
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final compact = constraints.maxWidth < 300;
+                                return Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.local_fire_department,
+                                      color: _orange,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        'Өчигдрөөс тасалсан • Физик',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: _orange,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: compact ? 12 : 14,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: compact ? 6 : 12),
+                                    const Icon(
+                                      Icons.schedule,
+                                      color: _orange,
+                                      size: 17,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '4 мин',
+                                      style: TextStyle(
+                                        color: context.appSubtext,
+                                        fontSize: compact ? 12 : 14,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
-                            SizedBox(height: 12),
+                            const SizedBox(height: 12),
                             Text(
                               'Пуужингийн хөдөлгөөн ба Парабол траектор',
                               style: TextStyle(
@@ -770,7 +831,7 @@ class _HomeScreen extends StatelessWidget {
                                 color: context.appText,
                               ),
                             ),
-                            SizedBox(height: 5),
+                            const SizedBox(height: 5),
                             Text(
                               'Өнцгөөр шидэгдсэн биетийн хөдөлгөөнийг интерактив '
                               'анимейшнээр ойлгоорой.',
@@ -855,57 +916,72 @@ class _HomeScreen extends StatelessWidget {
   }
 
   Widget _homeHeader(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 360;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 24),
       child: Row(
         children: [
           Container(
-            width: 58,
-            height: 58,
+            width: compact ? 48 : 58,
+            height: compact ? 48 : 58,
             decoration: BoxDecoration(
               color: _navy,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: _orange, width: 2),
             ),
             alignment: Alignment.center,
-            child: const Text(
+            child: Text(
               'БТ',
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w900,
-                fontSize: 20,
+                fontSize: compact ? 18 : 20,
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: compact ? 8 : 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Сайн уу, 10А анги 👋',
-                  style: TextStyle(color: context.appSubtext),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: context.appSubtext,
+                    fontSize: compact ? 12 : 14,
+                  ),
                 ),
                 Text(
                   'Б. Тэмүүлэн',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: context.appText,
                     fontWeight: FontWeight.w900,
-                    fontSize: 19,
+                    fontSize: compact ? 16 : 19,
                   ),
                 ),
               ],
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 7 : 10,
+              vertical: compact ? 6 : 8,
+            ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: _warmBorder),
             ),
-            child: const Text(
+            child: Text(
               '⚡ 1,250 XP',
-              style: TextStyle(color: _orange, fontWeight: FontWeight.w900),
+              style: TextStyle(
+                color: _orange,
+                fontWeight: FontWeight.w900,
+                fontSize: compact ? 12 : 14,
+              ),
             ),
           ),
         ],
@@ -1085,7 +1161,7 @@ class _ScheduleScreenState extends State<_ScheduleScreen> {
     return Container(
       color: context.appBackground,
       child: SafeArea(
-        top: false,
+        top: !PhoneFrame.isDesktopPreview(context),
         child: Column(
           children: [
             const _StatusTop(),
@@ -1265,23 +1341,45 @@ class _ScheduleScreenState extends State<_ScheduleScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(Icons.event_note, color: accent, size: 18),
-              const SizedBox(width: 7),
-              Text(
-                status,
-                style: TextStyle(color: accent, fontWeight: FontWeight.w900),
-              ),
-              const Spacer(),
-              Text(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxWidth < 300;
+              final subjectLabel = Text(
                 subject,
                 style: TextStyle(
                   color: context.appSubtext,
                   fontWeight: FontWeight.w800,
                 ),
-              ),
-            ],
+              );
+              return Column(
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.event_note, color: accent, size: 18),
+                      const SizedBox(width: 7),
+                      Expanded(
+                        child: Text(
+                          status,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: accent,
+                            fontWeight: FontWeight.w900,
+                            fontSize: compact ? 12 : 14,
+                          ),
+                        ),
+                      ),
+                      if (!compact) ...[const SizedBox(width: 8), subjectLabel],
+                    ],
+                  ),
+                  if (compact)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: subjectLabel,
+                    ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 12),
           Text(
@@ -1405,7 +1503,7 @@ class _AnimationScreenState extends State<_AnimationScreen>
     return ColoredBox(
       color: context.appBackground,
       child: SafeArea(
-        top: false,
+        top: !PhoneFrame.isDesktopPreview(context),
         child: Column(
           children: [
             const _StatusTop(),
@@ -1855,7 +1953,7 @@ class _LegacyAiTutorScreen extends StatelessWidget {
     return Container(
       color: context.appBackground,
       child: SafeArea(
-        top: false,
+        top: !PhoneFrame.isDesktopPreview(context),
         child: Column(
           children: [
             const _StatusTop(),
@@ -2155,7 +2253,7 @@ class _AiTutorScreenState extends State<_AiTutorScreen> {
     return ColoredBox(
       color: context.appBackground,
       child: SafeArea(
-        top: false,
+        top: !PhoneFrame.isDesktopPreview(context),
         child: Column(
           children: [
             const _StatusTop(),
@@ -2601,7 +2699,7 @@ class _ProfileScreen extends StatelessWidget {
     return ColoredBox(
       color: _background,
       child: SafeArea(
-        top: false,
+        top: !PhoneFrame.isDesktopPreview(context),
         child: Column(
           children: [
             _StatusTop(dark: darkMode),
